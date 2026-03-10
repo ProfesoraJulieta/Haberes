@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafío: Liquidación de Sueldo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+        }
+
+        .card-item {
+            cursor: grab;
+            transition: all 0.2s ease;
+            user-select: none;
+            border-width: 2px;
+        }
+
+        .card-item:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .item-neutral {
+            background-color: #ffffff;
+            border-color: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .drop-zone {
+            min-height: 220px;
+            transition: all 0.3s ease;
+        }
+
+        .drop-zone.over {
+            background-color: rgba(59, 130, 246, 0.05);
+            border-color: #3b82f6;
+            border-style: solid;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #0f172a, #334155);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .money-badge {
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .header-icon {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <div class="inline-block mb-4 header-icon">
+                <i class="fas fa-file-invoice-dollar text-5xl text-blue-600"></i>
+            </div>
+            <h1 class="text-4xl md:text-5xl font-extrabold mb-2">Actividad: <span class="gradient-text">Liquidación de Sueldo</span></h1>
+            <p class="text-gray-600 text-lg">Arrastra los conceptos para calcular correctamente los haberes del trabajador.</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- Items Source -->
+            <div class="bg-white p-6 rounded-3xl shadow-xl border border-gray-100">
+                <h2 class="text-xl font-bold mb-4 flex items-center gap-2">
+                    <i class="fas fa-list-check text-blue-500"></i> Conceptos a Revisar
+                </h2>
+                <p class="text-sm text-gray-500 mb-6 italic">Clasifica estos 4 ítems para completar la liquidación.</p>
+                
+                <div id="source-zone" class="space-y-3">
+                    <!-- Los items se generan dinámicamente aquí -->
+                </div>
+            </div>
+
+            <!-- Target Zones -->
+            <div class="lg:col-span-2 space-y-8">
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Imponible Zone -->
+                    <div class="bg-white p-6 rounded-3xl shadow-lg border-t-4 border-blue-500">
+                        <h3 class="text-xl font-bold mb-4 text-blue-600 flex items-center gap-2">
+                            <i class="fas fa-coins"></i> Haberes Imponibles
+                        </h3>
+                        <div id="imponible-zone" class="drop-zone border-2 border-dashed border-gray-200 rounded-2xl p-4 space-y-3">
+                            <!-- Items dropped here -->
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
+                            <span class="text-gray-500 font-medium text-sm">Total Imponible:</span>
+                            <span id="subtotal-imponible" class="text-xl font-bold text-blue-700">$0</span>
+                        </div>
+                    </div>
+
+                    <!-- No Imponible Zone -->
+                    <div class="bg-white p-6 rounded-3xl shadow-lg border-t-4 border-emerald-500">
+                        <h3 class="text-xl font-bold mb-4 text-emerald-600 flex items-center gap-2">
+                            <i class="fas fa-umbrella"></i> No Imponibles
+                        </h3>
+                        <div id="noimponible-zone" class="drop-zone border-2 border-dashed border-gray-200 rounded-2xl p-4 space-y-3">
+                            <!-- Items dropped here -->
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
+                            <span class="text-gray-500 font-medium text-sm">Total No Imponible:</span>
+                            <span id="subtotal-noimponible" class="text-xl font-bold text-emerald-700">$0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Final Result Card -->
+                <div class="bg-slate-900 p-8 rounded-3xl shadow-2xl text-white transform transition-all">
+                    <div class="flex flex-col md:flex-row justify-between items-center gap-6">
+                        <div class="text-center md:text-left">
+                            <h4 class="text-slate-400 uppercase tracking-widest font-bold text-xs mb-1">Cálculo de Remuneración</h4>
+                            <p class="text-3xl font-extrabold text-white">Haber Bruto Total</p>
+                        </div>
+                        <div class="text-center md:text-right">
+                            <span id="final-total" class="text-5xl md:text-6xl font-black text-blue-400 money-badge">$0</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-slate-800 p-4 rounded-2xl text-center">
+                            <p class="text-xs text-slate-400 mb-1">Estado del Proceso</p>
+                            <p id="mission-status" class="font-bold text-yellow-400">Esperando revisión...</p>
+                        </div>
+                        <div class="md:col-span-2 flex items-center justify-center bg-blue-900/30 p-4 rounded-2xl border border-blue-800/50">
+                            <p id="ninja-tip" class="text-sm text-blue-100 text-center italic">"Recuerda: Los haberes imponibles son la base de las cotizaciones."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="generateNewChallenge()" class="w-full py-4 bg-white hover:bg-slate-50 text-slate-700 font-bold rounded-2xl border-2 border-slate-200 shadow-sm transition-all flex items-center justify-center gap-2">
+                    <i class="fas fa-sync-alt"></i> Nuevo Caso Aleatorio
+                </button>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const conceptPool = [
+            { id: 'c1', name: 'Sueldo Base', val: 720000, type: 'imponible' },
+            { id: 'c2', name: 'Gratificación Legal', val: 182231, type: 'imponible' },
+            { id: 'c3', name: 'Horas Extraordinarias', val: 58400, type: 'imponible' },
+            { id: 'c4', name: 'Bono Responsabilidad', val: 50000, type: 'imponible' },
+            { id: 'c5', name: 'Comisiones de Venta', val: 115000, type: 'imponible' },
+            { id: 'c6', name: 'Bono de Asistencia', val: 30000, type: 'imponible' },
+            { id: 'c7', name: 'Asignación de Zona', val: 85000, type: 'imponible' },
+            { id: 'c8', name: 'Aguinaldo', val: 65000, type: 'imponible' },
+            { id: 'c9', name: 'Asig. de Colación', val: 45000, type: 'noimponible' },
+            { id: 'c10', name: 'Asig. de Movilización', val: 40000, type: 'noimponible' },
+            { id: 'c11', name: 'Asignación Familiar', val: 22146, type: 'noimponible' },
+            { id: 'c12', name: 'Viáticos', val: 75000, type: 'noimponible' },
+            { id: 'c13', name: 'Pérdida de Caja', val: 25000, type: 'noimponible' },
+            { id: 'c14', name: 'Desgaste Herramientas', val: 15000, type: 'noimponible' },
+            { id: 'c15', name: 'Asig. de Sala Cuna', val: 280000, type: 'noimponible' },
+            { id: 'c16', name: 'Reembolso de Gastos', val: 32000, type: 'noimponible' }
+        ];
+
+        const sourceZone = document.getElementById('source-zone');
+        const zones = document.querySelectorAll('.drop-zone');
+        const subtotalImponibleEl = document.getElementById('subtotal-imponible');
+        const subtotalNoImponibleEl = document.getElementById('subtotal-noimponible');
+        const finalTotalEl = document.getElementById('final-total');
+        const statusEl = document.getElementById('mission-status');
+        const ninjaTipEl = document.getElementById('ninja-tip');
+
+        let draggedItem = null;
+
+        function formatCurrency(val) {
+            return new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP' }).format(val);
+        }
+
+        function generateNewChallenge() {
+            sourceZone.innerHTML = '';
+            zones.forEach(z => z.innerHTML = '');
+            
+            const shuffled = [...conceptPool].sort(() => 0.5 - Math.random());
+            const selected = shuffled.slice(0, 4);
+
+            selected.forEach(concept => {
+                const card = document.createElement('div');
+                card.draggable = true;
+                card.id = concept.id;
+                card.setAttribute('data-value', concept.val);
+                card.setAttribute('data-type', concept.type);
+                card.className = "card-item item-neutral p-4 rounded-2xl flex justify-between items-center";
+                
+                card.innerHTML = `
+                    <span class="font-semibold text-sm">${concept.name}</span>
+                    <span class="money-badge font-bold text-sm">${formatCurrency(concept.val)}</span>
+                `;
+
+                card.addEventListener('dragstart', (e) => {
+                    draggedItem = card;
+                    setTimeout(() => card.classList.add('opacity-40'), 0);
+                });
+
+                card.addEventListener('dragend', () => {
+                    if(draggedItem) draggedItem.classList.remove('opacity-40');
+                    draggedItem = null;
+                    calculateTotals();
+                });
+
+                sourceZone.appendChild(card);
+            });
+
+            calculateTotals();
+            statusEl.textContent = "Esperando revisión...";
+            statusEl.className = "font-bold text-yellow-400";
+            ninjaTipEl.textContent = '"Clasifica los ítems para calcular la liquidación."';
+        }
+
+        zones.forEach(zone => {
+            zone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                zone.classList.add('over');
+            });
+
+            zone.addEventListener('dragleave', () => {
+                zone.classList.remove('over');
+            });
+
+            zone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                zone.classList.remove('over');
+                if (draggedItem) {
+                    zone.appendChild(draggedItem);
+                    checkAccuracy(draggedItem, zone.id);
+                }
+            });
+        });
+
+        sourceZone.addEventListener('dragover', e => e.preventDefault());
+        sourceZone.addEventListener('drop', e => {
+            if (draggedItem) {
+                sourceZone.appendChild(draggedItem);
+                draggedItem.className = "card-item item-neutral p-4 rounded-2xl flex justify-between items-center";
+            }
+        });
+
+        function checkAccuracy(item, zoneId) {
+            const correctType = item.getAttribute('data-type');
+            const targetZone = zoneId.replace('-zone', '');
+            
+            item.classList.remove('item-neutral', 'bg-red-50', 'border-red-500', 'bg-blue-50', 'border-blue-500', 'bg-emerald-50', 'border-emerald-500', 'text-red-700', 'text-blue-700', 'text-emerald-700');
+
+            if (correctType !== targetZone) {
+                item.classList.add('bg-red-50', 'border-red-500', 'text-red-700');
+                ninjaTipEl.textContent = `¡Cuidado! "${item.querySelector('span').textContent}" no pertenece a esta categoría.`;
+            } else {
+                if(correctType === 'imponible') {
+                    item.classList.add('bg-blue-50', 'border-blue-500', 'text-blue-700');
+                } else {
+                    item.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-700');
+                }
+                ninjaTipEl.textContent = `¡Correcto! Ítem clasificado exitosamente.`;
+            }
+        }
+
+        function calculateTotals() {
+            let imponible = 0;
+            let noImponible = 0;
+
+            document.querySelectorAll('#imponible-zone .card-item').forEach(item => {
+                imponible += parseInt(item.getAttribute('data-value'));
+            });
+
+            document.querySelectorAll('#noimponible-zone .card-item').forEach(item => {
+                noImponible += parseInt(item.getAttribute('data-value'));
+            });
+
+            subtotalImponibleEl.textContent = formatCurrency(imponible);
+            subtotalNoImponibleEl.textContent = formatCurrency(noImponible);
+            finalTotalEl.textContent = formatCurrency(imponible + noImponible);
+
+            const sourceCount = sourceZone.querySelectorAll('.card-item').length;
+            if (sourceCount === 0) {
+                const errors = document.querySelectorAll('.border-red-500').length;
+                if (errors === 0) {
+                    statusEl.textContent = "LIQUIDACIÓN CORRECTA ✓";
+                    statusEl.className = "font-bold text-emerald-400";
+                    ninjaTipEl.textContent = "¡Has completado el cálculo con éxito!";
+                } else {
+                    statusEl.textContent = "REVISAR ERRORES";
+                    statusEl.className = "font-bold text-red-400";
+                }
+            } else {
+                statusEl.textContent = "En proceso...";
+                statusEl.className = "font-bold text-yellow-400 italic";
+            }
+        }
+
+        window.onload = generateNewChallenge;
+    </script>
+</body>
+</html>
